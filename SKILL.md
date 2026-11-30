@@ -238,7 +238,6 @@ python3 scripts/build_handout.py all.json --out 新稿.html --figures figures.js
 - `scripts/check_figures.py` —— SVG 图校验（文字越界、marker 冲突、属性缺失）
 - `scripts/extract_figures.py` —— 从旧讲义抽 SVG 建图库，供新稿复用
 - `scripts/svg_recolor.py` —— 把图库的裸色值统一映射成语义令牌（含兜底色），改主题时先跑它
-- `assets/sample-handout.html` —— 范例成品（六年级试卷七模块讲评稿）
 
 ## 界面质量基线（build_handout.py 已内置，勿删）
 
