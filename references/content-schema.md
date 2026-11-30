@@ -96,5 +96,5 @@ python3 scripts/check_blocks.py data.json
 
 ```bash
 python3 scripts/build_handout.py data.json --out 讲评稿.html \
-    --title "六年级数学奖学金卷 · 讲评稿"
+    --title "六年级数学试卷 · 讲评稿"
 ```
