@@ -2,7 +2,7 @@
 
 把数学试卷拆解成「看懂 → 照做 → 能迁移」的七模块讲评稿，并跟踪学习进度。
 
-面向**成绩落后的学生**（当前使用者：妍妍，六年级）。目标不是讲更多题，而是让她把该拿的分拿到。
+面向**成绩落后的学生**（六年级）。目标不是讲更多题，而是让她把该拿的分拿到。
 
 ## 七模块结构
 
@@ -30,7 +30,7 @@
 
 | 文件 | 给谁 | 题量 |
 |---|---|---|
-| `数学讲评稿-保分层.html` | 妍妍，现在就用 | 24 |
+| `数学讲评稿-保分层.html` | 学生现在就用 | 24 |
 | `数学讲评稿-提分层.html` | 保分层过半后再上 | 79 |
 | `数学讲评稿-全量.html` | 家长备课，不给孩子 | 102 |
 
@@ -46,6 +46,22 @@
 顶部搜索框可搜题号、标题、考点；三个筛选按钮按状态过滤。
 
 > 注意：localStorage 只存在当前浏览器。换设备、清缓存会丢。**重要的进度请截图或记在下面的跟踪表里。**
+
+## 进度跟踪
+
+`PROGRESS.md` 是给家长看的唯一入口。记录方式：
+
+- 每次练习后追加一条（模板在文件里）
+- 只记可验证的事实：哪题独立做对、哪题提示后做对、卡在哪一步
+- 不写"感觉差不多""应该会了"
+
+`PROGRESS.md` 里的「错因分布」用于判断该补哪一块：某一类累计超过 5 次，问题就不在这道题。
+
+## 内容说明
+
+本仓库包含面向一名六年级学生的实际教学材料。数据文件里的题目来自学校试卷，已去除学校名称与姓名；题号保留「第 N 套试卷」的原始编号，便于与纸质卷对照。
+
+如需把他人的题目接入本技能，按 `references/content-schema.md` 的格式准备数据，然后跑 `build_handout.py` 即可。
 
 ## 目录
 
@@ -66,23 +82,36 @@ scripts/
   svg_recolor.py          裸色值 → 语义令牌
 assets/
   sample-handout.html     范例成品
+data/
+  all.json                102 题全量数据（七模块）
+  figures.json            101 张 SVG 图库（已令牌化）
+  levels.json             分层标注
+outputs/
+  数学讲评稿-保分层.html    24 题，当前阶段用
+  数学讲评稿-提分层.html    79 题
+  数学讲评稿-全量.html      102 题，家长备课用
+PROGRESS.md               学习进度跟踪（家长入口）
 ```
 
 ## 重新生成
 
 ```bash
-# 全量
-python3 scripts/build_handout.py all.json --out 全量.html \
-  --figures figures.json --levels levels.json
-
 # 保分层
-python3 scripts/build_handout.py all.json --out 保分.html \
-  --figures figures.json --levels levels.json --level basic
+python3 scripts/build_handout.py data/all.json --out outputs/保分.html \
+  --figures data/figures.json --levels data/levels.json --level basic
+
+# 提分层
+python3 scripts/build_handout.py data/all.json --out outputs/提分.html \
+  --figures data/figures.json --levels data/levels.json --level mid
+
+# 全量
+python3 scripts/build_handout.py data/all.json --out outputs/全量.html \
+  --figures data/figures.json --levels data/levels.json
 
 # 校验
-python3 scripts/check_blocks.py all.json
-python3 scripts/check_methods.py all.json
-python3 scripts/check_figures.py figures.json
+python3 scripts/check_blocks.py data/all.json
+python3 scripts/check_methods.py data/all.json
+python3 scripts/check_figures.py data/figures.json
 ```
 
 ## 当前状态
