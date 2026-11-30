@@ -19,6 +19,10 @@ RE_COMPLEX = re.compile(r'\([^()<>]{1,20}\)\s*/\s*\([^()<>]{1,20}\)')
 RE_TAG = re.compile(r'<span|<sup|<sub')
 # 未转的中文分式
 RE_CN = re.compile(r'[一二三四五六七八九十百零]+分之[一二三四五六七八九十百零]+')
+# 近似值
+RE_APPROX = re.compile(r'≈\s*(\d+\.\d+)')
+# 整数近似（合法，仅用于上下文判断）
+RE_APPROX_INT = re.compile(r'≈\s*(\d+)(?![\d.])')
 
 
 def walk_strings(obj, path=''):
@@ -43,7 +47,7 @@ def main():
     if isinstance(data, dict):
         data = data.get('items') or data.get('data') or [data]
 
-    errs, warns = [], []
+    errs, warns, infos = [], [], []
 
     for item in data:
         no = item.get('no') or '?'
@@ -80,6 +84,26 @@ def main():
             for m in RE_CN.finditer(val):
                 errs.append(f'{no} {path}: 中文分式未转 —— {m.group()}')
 
+            # 6) 近似值精度不一致（同一句内）
+            for sent in re.split(r'[。；]', val):
+                aps = RE_APPROX.findall(sent)
+                if len(aps) >= 2:
+                    decs = {len(a.split('.')[1]) for a in aps}
+                    if len(decs) > 1:
+                        infos.append(
+                            f'{no} {path}: 近似值精度 {aps}'
+                            f'（分数转小数再运算，有效位减少属正常）')
+
+            # 7) 精确值误用约等号：仅当同一分句里既有 ≈整数 又有 =精确值 时提示
+            #    （≈28 这类四舍五入后的整数近似是合法的，不能一概而论）
+            for sent in re.split(r'[。；]', val):
+                has_approx_int = RE_APPROX_INT.search(sent)
+                has_eq_frac = re.search(r'\d+\s*[+\-×÷]\s*\d+\s*=\s*\d', sent)
+                if has_approx_int and has_eq_frac:
+                    warns.append(
+                        f'{no} {path}: 同句混用 ≈ 与 = ，请确认哪个是精确值 '
+                        f'—— {sent.strip()[:50]}')
+
     print(f'共 {len(data)} 题')
     if errs:
         print(f'\n错误 {len(errs)} 条：')
@@ -93,7 +117,13 @@ def main():
             print('  !', w)
         if len(warns) > 30:
             print(f'  …另有 {len(warns)-30} 条')
-    if not errs and not warns:
+    if infos:
+        print(f'\n提示 {len(infos)} 条（不影响正确性，仅供参考）：')
+        for i in infos[:10]:
+            print('  ·', i)
+        if len(infos) > 10:
+            print(f'  …另有 {len(infos)-10} 条')
+    if not errs and not warns and not infos:
         print('\n错误 0 条，提醒 0 条')
 
     sys.exit(1 if errs or (args.strict and warns) else 0)
