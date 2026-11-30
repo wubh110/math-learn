@@ -1,0 +1,92 @@
+# math-learn
+
+把数学试卷拆解成「看懂 → 照做 → 能迁移」的七模块讲评稿，并跟踪学习进度。
+
+面向**成绩落后的学生**（当前使用者：妍妍，六年级）。目标不是讲更多题，而是让她把该拿的分拿到。
+
+## 七模块结构
+
+每道题固定七块，顺序不变：
+
+| 序 | 模块 | 回答什么问题 |
+|---|---|---|
+| 1 | 解题思路 | 第一步看什么？为什么看这个？ |
+| 2 | 思路图示 | 能不能用一张图看见关系？ |
+| 3 | 涉及的基础知识 | 需要哪几条结论？ |
+| 4 | 标准作答 | 照抄就能得分的写法 |
+| 5 | 易错点 | 会怎么错？为什么错？怎么躲？ |
+| 6 | 一句话记住 | 一句能搬走的口诀 |
+| 7 | 自检：真的会了吗 | 自己能不能独立做出来？ |
+
+### 模块 1 内部固定六步
+
+```
+① 审题 → ② 提取条件 → ③ 第一性原理思考 → ④ 确定方法 → ⑤ 分步求解 → ⑥ 检查答案
+```
+
+第 ③ 步是核心：**先拆底层事实，再谈方法**。四问固定——基本事实 / 核心目标 / 关键约束 / 由此推出。目的是让「选方法」成为推导的必然结果，而不是抓一个公式碰运气。
+
+## 三层材料
+
+| 文件 | 给谁 | 题量 |
+|---|---|---|
+| `数学讲评稿-保分层.html` | 妍妍，现在就用 | 24 |
+| `数学讲评稿-提分层.html` | 保分层过半后再上 | 79 |
+| `数学讲评稿-全量.html` | 家长备课，不给孩子 | 102 |
+
+判层数据在 `mathlearn/levels.json`。
+
+## 进度怎么看
+
+讲评稿里有两个状态，都存 localStorage（跟着浏览器走，不联网）：
+
+- **卡片右上角三个圆钮**：✓ 已掌握 / ~ 半懂 / ✗ 还不会
+- **模块 7 的四条自检**：勾选状态独立保存，四条全勾才会出现「可以划掉了」
+
+顶部搜索框可搜题号、标题、考点；三个筛选按钮按状态过滤。
+
+> 注意：localStorage 只存在当前浏览器。换设备、清缓存会丢。**重要的进度请截图或记在下面的跟踪表里。**
+
+## 目录
+
+```
+SKILL.md                  技能定义（七模块硬性规范、质量红线）
+references/
+  six-blocks.md           七模块写法规范、字数、正反例
+  method-index.md         55 个可复用方法名（封闭表）
+  content-schema.md       数据格式
+  diagnosis.md            错因诊断、三层讲法、验收四问
+  figure-recipes.md       12 类 SVG 图型 + 配色令牌
+scripts/
+  build_handout.py        数据 + 图库 → 单文件 HTML（支持 --level 分层）
+  check_blocks.py         七模块完整性 + 第一性原理四问 + 句子长度
+  check_methods.py        方法名守门：未登记 / 复用率过低则报错
+  check_figures.py        SVG 校验（文字越界、marker 冲突）
+  extract_figures.py      从旧讲义抽 SVG 建图库
+  svg_recolor.py          裸色值 → 语义令牌
+assets/
+  sample-handout.html     范例成品
+```
+
+## 重新生成
+
+```bash
+# 全量
+python3 scripts/build_handout.py all.json --out 全量.html \
+  --figures figures.json --levels levels.json
+
+# 保分层
+python3 scripts/build_handout.py all.json --out 保分.html \
+  --figures figures.json --levels levels.json --level basic
+
+# 校验
+python3 scripts/check_blocks.py all.json
+python3 scripts/check_methods.py all.json
+python3 scripts/check_figures.py figures.json
+```
+
+## 当前状态
+
+- 102 题 × 7 模块，校验 0 错误 0 提醒
+- 55 个方法名，复用率 53%，索引与实用 100% 对齐
+- 101 张 SVG，0 越界 0 冲突
