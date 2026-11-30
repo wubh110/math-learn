@@ -196,11 +196,20 @@ python3 scripts/build_handout.py all.json --out 新稿.html --figures figures.js
 
 1. 按 `references/content-schema.md` 的格式准备 JSON：一个数组，每个元素是一道题
    - 用 Python 三引号 dict 写、再 `json.dump`，可避开 JSON 中文引号转义地狱
-2. 跑 `scripts/check_blocks.py` 校验每题七模块齐全、标题带考点标注
+2. 跑 `scripts/mathify.py` 把纯文本表达式转成排版标记
+   - `mathify(s)` 转正文；`mathify_item(item)` 自动跳过 `title`/`point`/`no`/`group`/`chart`
+   - 转换顺序固定：带分数 → 复合分数 → 中文分式 → 根号 → 简单分数，不可调换
+3. 跑 `scripts/check_blocks.py` 校验每题七模块齐全、标题带考点标注
    - 同时校验模块 1 的第一性原理四问齐全、`derive` 含推导连接词、句子不超 42 字
    - 跑 `scripts/check_methods.py` 校验方法名都登记在索引里、复用率达标
-3. 跑 `scripts/check_figures.py` 校验图不失真
-4. 跑 `scripts/build_handout.py all.json --figures figures.json` 生成单文件 HTML
+4. 跑 `scripts/check_formula.py` 校验公式（裸分数、复合分数残留、结构性字段污染）
+5. 跑 `scripts/check_figures.py` 校验图不失真
+6. 跑 `scripts/build_handout.py all.json --figures figures.json` 生成单文件 HTML
+7. **在浏览器里实测四件事**（脚本查不出的）：
+   - 分式宽度全部 ≥10px（小于说明被 `text-indent` 压扁）
+   - 分式中线与同行 `+ − × ÷ =` 偏差 ≤1.5px
+   - 分式与相邻运算符无水平重叠
+   - 分式高 ≤ 所在行高 + 1px（否则撑开行距）
 
 ### 第 6 步：交付
 
@@ -222,6 +231,8 @@ python3 scripts/build_handout.py all.json --out 新稿.html --figures figures.js
 6. **不替考**：面向讲解与讲评，不代写作业。
 7. **图示必须是图，不能只是文字流程**：纯 `<pre>` 文字流程最多算"补充"，不能当模块 2 的主体。写完必须跑 `check_figures.py`。
 8. **不许写裸色值**：CSS 与 SVG 里的颜色一律写成 `var(--令牌, 兜底色)`。一色一义——红只表示错、橙只表示考点与关键值、绿只表示结论，不得挪用。新增语义要先在 `:root` 立令牌，再引用。
+9. **数学表达式必须排版级，不许留 `a/b`**：分数写成竖排分式（分子/横线/分母），根号用横线覆盖，幂用 `<sup>`。唯一例外是图示 `<pre>` 块——那里改用 Unicode 分数（½ ¼ ¾ ⅓ ⅔ ⅕-⅘ ⅙ ⅚ ⅛ ⅜ ⅝ ⅞），无对应字符的保留斜杠。详见 `references/formula-typesetting.md`。
+10. **结构性字段不转公式**：`title` `point` `no` `group` 只放纯文本。标题行高固定，塞进 28px 的分式会把卡片头撑变形。
 
 ---
 
@@ -232,6 +243,9 @@ python3 scripts/build_handout.py all.json --out 新稿.html --figures figures.js
 - `references/content-schema.md` —— 批量产出的数据格式
 - `references/diagnosis.md` —— 错因诊断表、三层讲法、讲完怎么确认"真会了"
 - `references/figure-recipes.md` —— **12 类 SVG 图型 + 已验证坐标 + 配色**（画图前必读）
+- `references/formula-typesetting.md` —— **公式排版规范 + 7 条踩坑记录**（写公式前必读）
+- `scripts/mathify.py` —— 纯文本表达式 → 排版标记（分式/根号/上下标）
+- `scripts/check_formula.py` —— 公式校验：裸分数残留、结构性字段污染
 - `scripts/build_handout.py` —— 数据 + 图库 → 单文件 HTML
 - `scripts/check_blocks.py` —— 七模块完整性校验（含第一性原理四问、句子长度）
 - `scripts/check_methods.py` —— **方法名守门人**：未登记报错、复用率低于 35% 报错

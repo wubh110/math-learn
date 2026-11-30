@@ -90,7 +90,10 @@ references/
   content-schema.md       数据格式
   diagnosis.md            六类错因、三层讲法、验收四问
   figure-recipes.md       12 类 SVG 图型 + 配色令牌
+  formula-typesetting.md  数学公式排版规范 + 7 条踩坑记录
 scripts/
+  mathify.py              纯文本表达式 → 排版标记（分式/根号/上下标）
+  check_formula.py        公式校验：裸分数、复合分数、结构性字段污染
   build_handout.py        数据 + 图库 → 单文件 HTML（支持 --level 分层）
   check_blocks.py         七模块完整性 + 第一性原理四问 + 句子长度
   check_methods.py        方法名守门：未登记 / 复用率过低则报错
@@ -166,6 +169,7 @@ python3 scripts/build_handout.py work/all.json --out work/out/提分.html \
 ```bash
 python3 scripts/check_blocks.py work/all.json
 python3 scripts/check_methods.py work/all.json
+python3 scripts/check_formula.py work/all.json
 python3 scripts/check_figures.py work/figures.json
 ```
 
@@ -173,6 +177,7 @@ python3 scripts/check_figures.py work/figures.json
 |---|---|---|
 | `check_blocks.py` | 七模块齐全、考点 ≤18 字、步骤 ≥2、易错点 ≥2、口诀 ≤30 字；第一性原理四问齐全；`derive` 含推导连接词、不与 method 重复、与题干重合度 <85%；单句 ≤42 字 | 退出码 1 |
 | `check_methods.py` | 方法名都登记在 `method-index.md`、复用率 ≥35%、总数 ≤70 | 退出码 1 |
+| `check_formula.py` | 裸分数残留、复合分数残留、`title`/`point` 等结构性字段含标签、`chart` 内含标签、中文分式未转 | 退出码 1 |
 | `check_figures.py` | 文字越界、viewBox 非法、marker id 冲突、font-size/fill 缺失 | 退出码 1 |
 
 加 `--strict` 时提醒也算失败。
@@ -205,6 +210,7 @@ jobs:
 | 七模块结构 | `SKILL.md` + `six-blocks.md` | 模块序号被 `build_handout.py` 硬编码，改结构要同步改渲染函数 |
 | 方法名体系 | `method-index.md` | 表是封闭的；新增必须补登记，否则 `check_methods.py` 报错 |
 | 配色 | `figure-recipes.md` | 全部走语义令牌，禁止裸色值；改图库后先跑 `svg_recolor.py` |
+| 公式排版 | `formula-typesetting.md` | 分式必须 `vertical-align:baseline`（不能用 middle）；`text-indent` 会压扁 inline-flex，必须在分式内重置 |
 
 ---
 

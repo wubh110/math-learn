@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""build_handout.py —— 把六模块讲解稿数据渲染成单文件 HTML。
+"""build_handout.py —— 把七模块讲解稿数据渲染成单文件 HTML。
 
 用法：
     python3 build_handout.py data.json --out 讲评稿.html
@@ -241,7 +241,7 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
   padding:7px 12px;border-radius:0 var(--r-sm) var(--r-sm) 0;margin:-6px 0 var(--sp2)}
 
 /* ============================================================
-   六模块：权重差异化（主体重、查阅轻、金句突出）
+   七模块：权重差异化（主体重、查阅轻、金句突出）
    色义映射：①method ②figure ③info ④correct ⑤warn ⑥correct-deep
    ============================================================ */
 .blk{border-radius:var(--r-sm);padding:11px var(--sp2) 12px;margin:var(--sp1) 0;border:1px solid transparent}
@@ -542,12 +542,12 @@ def main():
     ap.add_argument("data")
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", default="数学讲评稿")
-    ap.add_argument("--kicker", default="MATH-LEARN · 六模块讲评")
-    ap.add_argument("--sub", default="每题固定六模块：解题思路 → 思路图示 → 基础知识 → 标准作答 → 易错点 → 一句话记住。目标：看懂、照做、能迁移。")
+    ap.add_argument("--kicker", default="MATH-LEARN · 七模块讲评")
+    ap.add_argument("--sub", default="每题固定七模块：解题思路 → 思路图示 → 基础知识 → 标准作答 → 易错点 → 一句话记住 → 自检。目标：看懂、照做、能迁移。")
     ap.add_argument("--figures", default="", help="SVG 图库 JSON（extract_figures.py 的产物），提供后图示优先显示手绘图")
     ap.add_argument("--levels", default="", help="分层 JSON（{group|no: basic/mid/high}），提供后可按 --level 裁剪")
     ap.add_argument("--level", default="all", choices=["all", "basic", "mid", "high"],
-                    help="输出哪一层：basic=保分（只留骨架+照抄标答），mid=提分（六模块完整），high=冲高，all=全量不裁剪")
+                    help="输出哪一层：basic=保分（只留骨架+照抄标答），mid=提分（七模块完整），high=冲高，all=全量不裁剪")
     a = ap.parse_args()
     LEVEL_LABEL = {"all": "七模块固定", "basic": "保分层", "mid": "提分层", "high": "冲高全量"}[a.level]
 
@@ -606,13 +606,13 @@ def main():
     h = [f'<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">',
          '<meta name="viewport" content="width=device-width,initial-scale=1">',
          f"<title>{html.escape(a.title)}</title>",
-         '<meta name="description" content="六模块数学讲评稿：解题思路、思路图示、基础知识、标准作答、易错点、一句话记住">',
+         '<meta name="description" content="七模块数学讲评稿：解题思路、思路图示、基础知识、标准作答、易错点、一句话记住、自检">',
          f"<style>{CSS}</style></head><body>",
          '<a class="skip-link" href="#q1" id="skip">跳到第一题</a>',
          '<div class="wrap">',
          '<header class="hero">', f'<div class="k">{html.escape(a.kicker)}</div>',
          f"<h1>{html.escape(a.title)}</h1>", f"<p>{html.escape(a.sub)}</p>",
-         f'<div class="tags"><span>共 {len(items)} 题</span><span>六模块固定</span>'
+         f'<div class="tags"><span>共 {len(items)} 题</span><span>七模块固定</span>'
          '<span>考点入标题</span><span>可直接照抄</span></div></header>']
 
     # 工具条：搜索 + 状态筛选 + 计数
@@ -659,12 +659,12 @@ def main():
             h.append('<a class="totop" href="#toc">↑ 回到目录</a>')
             h.append("</article>")
 
-    h.append('<footer class="end"><h3>六模块怎么用</h3><ol>'
+    h.append('<footer class="end"><h3>七模块怎么用</h3><ol>'
              '<li><b>先做题、后看讲解。</b>把"标准作答"遮住，自己写一遍，再对照。</li>'
              '<li><b>先找"③ 确定方法"。</b>那一行是这道题的开关：看到什么特征、该用哪个工具。</li>'
              '<li><b>"一句话记住"要背。</b>背下来，下次换数字也能用。</li>'
              '<li><b>易错点当诊断用。</b>自己错过哪条就在旁边打勾，考前只看勾。</li>'
-             '</ol><div class="sign">math-learn · 六模块讲解稿</div></footer></div></body></html>')
+             '</ol><div class="sign">math-learn · 七模块讲解稿</div></footer></div></body></html>')
 
     h.append('\n<script>\n(function(){\n  var cards = [].slice.call(document.querySelectorAll(\'.card\'));\n  var q = document.getElementById(\'q\');\n  var cnt = document.getElementById(\'cnt\');\n  var chips = [].slice.call(document.querySelectorAll(\'.chip\'));\n  var KEY = \'mathlearn:marks\';\n  var marks = {};\n  try { marks = JSON.parse(localStorage.getItem(KEY) || \'{}\'); } catch(e) { marks = {}; }\n\n  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(marks)); }catch(e){} }\n\n  // 恢复状态\n  cards.forEach(function(c){\n    var id = c.id;\n    if(!marks[id]) return;\n    var btn = c.querySelector(\'.marks button[data-m="\'+marks[id]+\'"]\');\n    if(btn) btn.setAttribute(\'aria-pressed\',\'true\');\n  });\n\n  // 点击标记（互斥）\n  document.querySelectorAll(\'.marks button\').forEach(function(btn){\n    btn.addEventListener(\'click\', function(){\n      var card = btn.closest(\'.card\');\n      var m = btn.dataset.m;\n      var pressed = btn.getAttribute(\'aria-pressed\') === \'true\';\n      card.querySelectorAll(\'.marks button\').forEach(function(b){ b.setAttribute(\'aria-pressed\',\'false\'); });\n      if(pressed){ delete marks[card.id]; }\n      else { btn.setAttribute(\'aria-pressed\',\'true\'); marks[card.id] = m; }\n      save(); apply();\n    });\n  });\n\n  var filter = \'all\';\n  function apply(){\n    var kw = (q.value || \'\').trim().toLowerCase();\n    var shown = 0;\n    cards.forEach(function(c){\n      var hitKw = !kw || (c.textContent || \'\').toLowerCase().indexOf(kw) > -1;\n      var hitF = filter === \'all\' || marks[c.id] === filter;\n      var vis = hitKw && hitF;\n      c.hidden = !vis;\n      if(vis) shown++;\n    });\n    // 卷标题：该卷下没有可见题就隐藏\n    document.querySelectorAll(\'.grp\').forEach(function(g){\n      var vol = g.getAttribute(\'data-vol\') || \'\';\n      var any = cards.some(function(c){ return !c.hidden && (c.getAttribute(\'data-vol\') || \'\') === vol; });\n      g.style.display = any ? \'\' : \'none\';\n    });\n    if(cnt) cnt.textContent = \'显示 \' + shown + \' / \' + cards.length + \' 题\';\n  }\n\n  if(q){\n    var t;\n    q.addEventListener(\'input\', function(){ clearTimeout(t); t = setTimeout(apply, 120); });\n  }\n  chips.forEach(function(ch){\n    ch.addEventListener(\'click\', function(){\n      chips.forEach(function(x){ x.setAttribute(\'aria-pressed\',\'false\'); });\n      ch.setAttribute(\'aria-pressed\',\'true\');\n      filter = ch.dataset.f;\n      apply();\n    });\n  });\n\n  // 当前题高亮（目录）\n  var links = [].slice.call(document.querySelectorAll(\'.toc a\'));\n  if(\'IntersectionObserver\' in window && links.length){\n    var map = {};\n    links.forEach(function(a){ map[a.getAttribute(\'href\').slice(1)] = a; });\n    var io = new IntersectionObserver(function(es){\n      es.forEach(function(e){\n        var a = map[e.target.id];\n        if(!a) return;\n        if(e.isIntersecting){ links.forEach(function(x){ x.removeAttribute(\'aria-current\'); }); a.setAttribute(\'aria-current\',\'true\'); }\n      });\n    }, {rootMargin:\'-45% 0px -50% 0px\'});\n    cards.forEach(function(c){ io.observe(c); });\n  }\n\n  // ⑦ 自检勾选：与状态开关共用 localStorage，刷新不丢\n  var PKEY = \'mathlearn:probe\';\n  var probe = {};\n  try { probe = JSON.parse(localStorage.getItem(PKEY) || \'{}\'); } catch(e) { probe = {}; }\n  function psave(){ try{ localStorage.setItem(PKEY, JSON.stringify(probe)); }catch(e){} }\n  function syncProbe(card){\n    var boxes = card.querySelectorAll(\'.b7 .probe input\');\n    if(!boxes.length) return;\n    var all = true;\n    boxes.forEach(function(b){ if(!b.checked) all = false; });\n    var tip = card.querySelector(\'.b7 .probe-done\');\n    if(tip) tip.hidden = !all;\n  }\n  document.querySelectorAll(\'.card\').forEach(function(card){\n    var boxes = card.querySelectorAll(\'.b7 .probe input\');\n    boxes.forEach(function(b){\n      var k = card.id + \':\' + b.getAttribute(\'data-probe\');\n      if(probe[k]) b.checked = true;\n      b.addEventListener(\'change\', function(){\n        if(b.checked) probe[k] = 1; else delete probe[k];\n        psave(); syncProbe(card);\n      });\n    });\n    syncProbe(card);\n  });\n\n  apply();\n})();\n</script>\n')
 

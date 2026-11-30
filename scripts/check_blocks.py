@@ -6,6 +6,10 @@
 """
 import json, sys, re
 
+def _plain(t):
+    """去 HTML 标签后再数字数，避免公式标记干扰。"""
+    return re.sub(r'<[^>]+>', '', str(t))
+
 MODS = ["think", "chart", "basic", "solve", "wrong", "key"]
 
 # 一句话超过这个字数，六年级读起来就要回读
@@ -54,7 +58,7 @@ def check(items, strict=False):
                         warns.append(f"{tag}: 第一性原理的 fact 与题干重合度过高，疑似复述题面（{common:.0%}）")
                 # 句子长度：六年级一句话读不完就不算通俗
                 for fld in ["fact", "goal", "limit", "derive"]:
-                    txt = str(fp.get(fld, ""))
+                    txt = _plain(fp.get(fld, ""))
                     longs = [x.strip() for x in re.split(r"(?<=[。；！？])", txt)
                              if len(x.strip()) > LONG_SENT]
                     if len(longs) >= 2:
@@ -104,7 +108,7 @@ def check(items, strict=False):
         k = it.get("key", "")
         if not k.strip():
             errs.append(f"{tag}: 缺少一句话记住")
-        elif len(k) > 30:
+        elif len(_plain(k)) > 30:
             warns.append(f"{tag}: 一句话超过 30 字（{len(k)}）")
     return errs, warns
 
