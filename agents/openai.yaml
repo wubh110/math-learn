@@ -1,0 +1,4 @@
+interface:
+  display_name: "数学七模块讲评"
+  short_description: "把数学题拆成看懂、照做、能迁移的七模块讲解"
+  default_prompt: "用 math-learn 技能讲解这道题："

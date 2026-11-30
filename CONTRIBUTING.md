@@ -6,30 +6,63 @@
 
 ## 一、移植
 
-### 方式 A：作为 WorkBuddy 技能（推荐）
+本技能遵循通用的 `SKILL.md` 约定（`name` + `description` 决定触发，正文在触发后才加载），因此**同一份目录可以直接被多个 Agent 平台使用，核心内容零改动**。
 
-整个目录就是技能本体，不需要构建、没有依赖。
+### 支持的平台
+
+| 平台 | 技能目录 | 适配成本 |
+|---|---|---|
+| WorkBuddy | `~/.workbuddy/skills/` | 原生 |
+| Codex (openai) | `~/.codex/skills/` | 原生，同一套 `SKILL.md` 约定 |
+| 其他 Agent | 按各自约定放 `SKILL.md` 即可 | 需要时再适配 |
+
+### 推荐：符号链接（一处修改，两边生效）
 
 ```bash
-# 复制到用户级技能目录（对所有项目生效）
-cp -R math-learn ~/.workbuddy/skills/
+# 以 WorkBuddy 为主目录，链接给 Codex
+ln -sfn ~/.workbuddy/skills/math-learn ~/.codex/skills/math-learn
+```
 
-# 或放到项目级（只对当前项目生效）
+验证：
+
+```bash
+ls -l ~/.codex/skills/math-learn     # 应指向 ~/.workbuddy/skills/math-learn
+head -3 ~/.codex/skills/math-learn/SKILL.md
+```
+
+**为什么用链接而不是复制**：改 `method-index.md` 或 `SKILL.md` 后忘了同步，两边行为会不一致。这种问题不报错，只表现为"在 A 里讲得好、在 B 里讲得差"，很难察觉。
+
+### 复制安装
+
+```bash
+# 用户级（对所有项目生效）
+cp -R math-learn ~/.workbuddy/skills/
+cp -R math-learn ~/.codex/skills/
+
+# 项目级（只对当前项目生效）
 cp -R math-learn <项目>/.workbuddy/skills/
 ```
 
-重启会话后生效。技能按 `SKILL.md` 的 frontmatter 注册，`name` 字段为触发名。
+重启会话后生效。
 
-### 方式 B：只需要规则，不要脚本
+### 只装规则，不装脚本
 
-只复制这两样即可获得完整的写作规范：
+只需要这两样即可获得完整的写作规范：
 
 ```
 SKILL.md
 references/
 ```
 
-`scripts/` 是自动化辅助，不装也能按规范手写。
+`scripts/` 是自动化辅助，不装也能按规范手写。`agents/` 是 UI 元数据，可省。
+
+### 平台差异
+
+| 项 | 说明 |
+|---|---|
+| `agent_created` | WorkBuddy 专有字段，Codex 忽略（无害，保留即可） |
+| `agents/openai.yaml` | Codex 读取，用于技能列表的显示名与图标；其他平台忽略 |
+| `description` | **两个平台都只读这个字段决定是否触发**，改它要谨慎，别写成纯描述、丢掉触发词 |
 
 ### 依赖
 
@@ -47,8 +80,10 @@ references/
 
 ```
 SKILL.md                  技能定义（七模块硬性规范、质量红线）
-README.md                 方法说明：为什么这么设计、家长怎么配合
+README.md                 方法说明：为什么这么设计、怎么用
 CONTRIBUTING.md           本文件：移植、数据格式、构建、校验
+agents/
+  openai.yaml             Codex 的 UI 元数据（显示名、短描述、默认提示词）
 references/
   six-blocks.md           七模块写法规范、字数、正反例
   method-index.md         55 个可复用方法名（封闭表）

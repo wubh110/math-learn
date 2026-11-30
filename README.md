@@ -157,12 +157,19 @@
 
 ```bash
 git clone git@github.com:wubh110/math-learn.git
-cp -R math-learn ~/.workbuddy/skills/
+cp -R math-learn ~/.workbuddy/skills/     # WorkBuddy
+cp -R math-learn ~/.codex/skills/         # Codex（或用符号链接，见下）
 ```
 
 重启会话后，直接用触发词即可：`讲这道题`、`出一份讲评`、`按步骤讲`、`math-learn`。
 
-数据格式、构建命令、校验方式见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+**装一次，两个平台都能用。** 技能遵循通用的 `SKILL.md` 约定，WorkBuddy 与 Codex 共用同一份目录。推荐用符号链接，避免改了一边忘了另一边：
+
+```bash
+ln -sfn ~/.workbuddy/skills/math-learn ~/.codex/skills/math-learn
+```
+
+数据格式、构建命令、平台差异见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ---
 
