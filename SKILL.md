@@ -194,13 +194,13 @@ python3 scripts/build_handout.py all.json --out 新稿.html --figures figures.js
 
 一整套卷子（>10 题）时，不要一题一题手写 HTML。做法：
 
-1. 把每题内容写成 Python 数据文件（格式见 `references/content-schema.md`）
-2. 跑 `to_json.py` 汇总成一个 JSON
-3. 跑 `scripts/check_blocks.py` 校验每题七模块齐全、标题带考点标注
+1. 按 `references/content-schema.md` 的格式准备 JSON：一个数组，每个元素是一道题
+   - 用 Python 三引号 dict 写、再 `json.dump`，可避开 JSON 中文引号转义地狱
+2. 跑 `scripts/check_blocks.py` 校验每题七模块齐全、标题带考点标注
    - 同时校验模块 1 的第一性原理四问齐全、`derive` 含推导连接词、句子不超 42 字
    - 跑 `scripts/check_methods.py` 校验方法名都登记在索引里、复用率达标
-4. 跑 `scripts/check_figures.py` 校验图不失真
-5. 跑 `scripts/build_handout.py all.json --figures figures.json` 生成单文件 HTML
+3. 跑 `scripts/check_figures.py` 校验图不失真
+4. 跑 `scripts/build_handout.py all.json --figures figures.json` 生成单文件 HTML
 
 ### 第 6 步：交付
 
