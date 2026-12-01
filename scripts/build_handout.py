@@ -211,6 +211,37 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
 .hd h3{margin:0;font-size:var(--fs-lg);font-weight:700;letter-spacing:.2px;flex:1 1 auto;line-height:var(--lh-tight)}
 .hd .pt{flex:1 0 100%;font-size:var(--fs-sm);color:var(--sem-accent);background:var(--sem-accent-soft);max-width:max-content;
   border:1px solid var(--sem-accent-line);padding:1px 10px;border-radius:99px;white-space:nowrap;font-weight:600}
+/* 题型徽章：与试卷题型一一对应 */
+.hd .ty{font-size:var(--fs-xs);font-weight:700;color:var(--sem-info);background:var(--sem-info-soft);
+  border:1px solid var(--sem-info-line);padding:1px 8px;border-radius:6px;white-space:nowrap;
+  letter-spacing:.02em;order:-1}
+
+/* ---------- 侧边悬浮导航 ---------- */
+.fnav{position:fixed;right:14px;top:50%;transform:translateY(-50%);width:172px;
+  max-height:78vh;overflow-y:auto;background:var(--bg-card);border:1px solid var(--line-1);
+  border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:8px 6px;z-index:80;
+  scrollbar-width:thin}
+.fnav-h{font-size:var(--fs-xs);font-weight:700;color:var(--ink-3);padding:2px 8px 6px;letter-spacing:.04em;
+  border-bottom:1px solid var(--line-2);margin-bottom:4px}
+.fnav-g{margin:6px 0}
+.fnav-vol{display:block;font-size:11px;font-weight:700;color:var(--sem-accent);
+  padding:2px 8px;margin:2px 0;letter-spacing:.02em}
+.fnav a{display:flex;align-items:center;gap:6px;text-decoration:none;padding:3px 8px;
+  border-radius:6px;font-size:var(--fs-xs);color:var(--ink-2);line-height:1.4}
+.fnav a:hover{background:var(--state-hover);color:var(--brand)}
+.fnav a.cur{background:var(--sem-accent-soft);color:var(--sem-accent);font-weight:600}
+.fnav-t{flex:0 0 auto;font-size:10px;color:var(--ink-3);background:var(--bg-sunken);
+  border:1px solid var(--line-2);padding:0 5px;border-radius:4px;white-space:nowrap}
+.fnav-no{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media (max-width:1260px){
+  .fnav{width:140px;right:6px}
+  .fnav a{padding:2px 6px}
+  .fnav-t{display:none}  /* 窄一点只留题号，不显题型小字 */
+}
+@media (max-width:1180px){
+  .fnav{display:none}  /* 正文 900px 居中，右边空间不足时收起导航 */
+}
 
 /* 做题状态开关 */
 .marks{position:absolute;top:22px;right:var(--sp3);display:flex;gap:4px;z-index:2}
@@ -669,6 +700,19 @@ def main():
              f'<span class="cnt" id="cnt" aria-live="polite">显示 {len(items)} / {len(items)} 题</span>'
              '</div>')
 
+    # 侧边悬浮导航：按试卷分组，列出题型+题号
+    if len(items) > 8:
+        h.append('<nav class="fnav" id="fnav" aria-label="题目悬浮导航"><div class="fnav-h">题目导航</div>')
+        for g, gis in groups:
+            h.append(f'<div class="fnav-g"><span class="fnav-vol">{html.escape(g.replace("试卷","")) if g else "题目"}</span>')
+            for it in gis:
+                idxn = items.index(it) + 1
+                _ty = it.get("type", "")
+                h.append(f'<a href="#q{idxn}" data-id="q{idxn}"><span class="fnav-t">{html.escape(_ty)}</span>'
+                         f'<span class="fnav-no">{html.escape(it["no"])}</span></a>')
+            h.append('</div>')
+        h.append('</nav>')
+
     # 目录：折叠面板，4 个卷各一组
     if len(items) > 8:
         h.append('<details class="toc" id="toc"><summary>题目目录（点击展开／收起）</summary><div class="g">')
@@ -693,7 +737,9 @@ def main():
                      '<button type="button" data-m="mid" aria-pressed="false" title="半懂">~</button>'
                      '<button type="button" data-m="ng" aria-pressed="false" class="ng" title="还不会">✗</button>'
                      '</div>')
-            h.append(f'<div class="hd"><span class="no">{html.escape(it["no"])}</span>'
+            _ty = it.get("type", "")
+            _ty_badge = f'<span class="ty">{html.escape(_ty)}</span>' if _ty else ''
+            h.append(f'<div class="hd">{_ty_badge}<span class="no">{html.escape(it["no"])}</span>'
                      f'<h3>{html.escape(it.get("title",""))}</h3>'
                      f'<span class="pt">考点：{html.escape(it.get("point",""))}</span></div>')
             h.append(render_quiz(it))
