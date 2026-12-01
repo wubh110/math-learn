@@ -245,7 +245,8 @@ python3 scripts/build_handout.py all.json --out 新稿.html --figures figures.js
 - `references/content-schema.md` —— 批量产出的数据格式
 - `references/diagnosis.md` —— 错因诊断表、三层讲法、讲完怎么确认"真会了"
 - `references/figure-recipes.md` —— **12 类 SVG 图型 + 已验证坐标 + 配色**（画图前必读）
-- `references/formula-typesetting.md` —— **公式排版规范 + 7 条踩坑记录**（写公式前必读）
+- `references/formula-typesetting.md` —— **公式排版规范 + 踩坑记录**（写公式前必读）
+- `references/navigation-guide.md` —— **悬浮导航 + 题型标注 + 锚点定位踩坑**（做导航前必读）
 - `scripts/mathify.py` —— 纯文本表达式 → 排版标记（分式/根号/上下标）
 - `scripts/check_formula.py` —— 公式校验：裸分数残留、结构性字段污染
 - `scripts/build_handout.py` —— 数据 + 图库 → 单文件 HTML
@@ -265,14 +266,17 @@ python3 scripts/build_handout.py all.json --out 新稿.html --figures figures.js
 | 色彩语义 | 六个模块一模块一语义：①紫(method) ②灰蓝(figure) ③蓝(info) ④青(correct) ⑤红(warn) ⑥深绿(correct-deep) | 一色一义，禁挪用；红只标错、橙只标考点 |
 | 图形令牌 | `--fig-brand`、`--*-strong` 一族专门给 SVG 用（比正文更饱和） | SVG 写 `var(--tok, #hex)`，脱离文档也有兜底 |
 | 对比度 | 全部文本 ≥ 4.5:1（WCAG AA） | 考点橙已由 `#c2680a` 加深到 `#a55808`，别再改浅 |
-| 响应式 | 1024 / 640 两档断点 + 打印 | 手机端标题换行、开关右上角 |
+| 响应式 | 640 / 1024 / 1180 / 1260 多档断点 + 打印 | 导航断点须按"正文宽+导航宽"算，不能拍脑袋 |
 | 可访问性 | skip-link、`aria-pressed`、`aria-live`、`role="search"`、`lang="zh-CN"` | 键盘可达 |
-| 性能 | `content-visibility:auto` 懒渲染、SVG 空白压缩 | 首屏只算可见卡片 |
+| 性能 | SVG 空白压缩 | 百张卡片无需 content-visibility，用它反致定位错位（见 navigation-guide.md） |
 | 交互 | 搜索 + 状态筛选（还不会／半懂／已掌握）+ localStorage 记忆 | 纯前端，无后端 |
+| 题型标注 | 每题 `type` 字段，卡片徽章完整、导航单字 | 与真实试卷一一对应 |
+| 悬浮导航 | 侧边固定、按卷分组、滚动高亮、收起/展开、窄屏自动折叠 | 详见 navigation-guide.md |
+| 锚点定位 | `scroll-behavior:auto` + JS 精确滚动，目标停 64px | **禁止全局 smooth**，否则定位偏差数万像素 |
 | 分层 | `--levels` + `--level` 裁剪输出 | basic 24 题 / mid 79 题 / high 102 题，三份分开给 |
 | 打印 | 按卷分页、隐藏工具条、模块改白底省墨 | 家长打印主场景 |
 
-**改 CSS 后必做**：重新跑 `build_handout.py`，然后目视检查三处——手机端（390px）卡片头部、桌面端图示区、打印预览分页。
+**改 CSS 后必做**：重新跑 `build_handout.py`，然后目视检查四处——手机端（390px）卡片头部、桌面端图示区、导航定位（点击导航项后等动画结束看是否精确）、打印预览分页。
 
 ---
 

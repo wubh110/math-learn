@@ -90,7 +90,8 @@ references/
   content-schema.md       数据格式
   diagnosis.md            六类错因、三层讲法、验收四问
   figure-recipes.md       12 类 SVG 图型 + 配色令牌
-  formula-typesetting.md  数学公式排版规范 + 7 条踩坑记录
+  formula-typesetting.md  数学公式排版规范 + 踩坑记录
+  navigation-guide.md     悬浮导航、题型标注、锚点定位踩坑
 scripts/
   mathify.py              纯文本表达式 → 排版标记（分式/根号/上下标）
   check_formula.py        公式校验：裸分数、复合分数、结构性字段污染
@@ -211,6 +212,7 @@ jobs:
 | 方法名体系 | `method-index.md` | 表是封闭的；新增必须补登记，否则 `check_methods.py` 报错 |
 | 配色 | `figure-recipes.md` | 全部走语义令牌，禁止裸色值；改图库后先跑 `svg_recolor.py` |
 | 公式排版 | `formula-typesetting.md` | 分式必须 `vertical-align:baseline`（不能用 middle）；`text-indent` 会压扁 inline-flex，必须在分式内重置 |
+| 导航与定位 | `navigation-guide.md` | 禁用全局 `scroll-behavior:smooth`（致定位偏差数万像素）；导航断点按"正文宽+导航宽"算 |
 
 ---
 
