@@ -425,6 +425,17 @@ def render_quiz(item):
         out.append(f'<div class="note">{inline(note)}</div>')
     return "\n".join(out)
 
+def fp_text(t):
+    """第一性原理四问：允许换行，转成 <br>；空行转成段落间距。"""
+    if t is None:
+        return ""
+    t = inline(t)
+    # 连续两个换行 -> 空行（视觉分段）
+    t = re.sub(r"\n{2,}", '<span class="fp-gap"></span>', t)
+    # 单个换行 -> 换行符
+    t = t.replace("\n", "<br>")
+    return t
+
 def render_think(t):
     h = ['<div class="blk b1"><h4><i>1</i>解题思路</h4>']
     h.append(f'<p class="ask">① 审题　{t.get("ask","")}</p>')
@@ -435,13 +446,13 @@ def render_think(t):
         h.append('<div class="fp"><div class="fp-h">③ 第一性原理思考'
                  '<span class="fp-tip">先不问"用什么公式"，只问"这件事的底层事实是什么"</span></div>')
         if fp.get("fact"):
-            h.append(f'<div class="fp-r"><b>基本事实</b><span>{inline(fp["fact"])}</span></div>')
+            h.append(f'<div class="fp-r"><b>基本事实</b><span>{fp_text(fp["fact"])}</span></div>')
         if fp.get("goal"):
-            h.append(f'<div class="fp-r"><b>核心目标</b><span>{inline(fp["goal"])}</span></div>')
+            h.append(f'<div class="fp-r"><b>核心目标</b><span>{fp_text(fp["goal"])}</span></div>')
         if fp.get("limit"):
-            h.append(f'<div class="fp-r"><b>关键约束</b><span>{inline(fp["limit"])}</span></div>')
+            h.append(f'<div class="fp-r"><b>关键约束</b><span>{fp_text(fp["limit"])}</span></div>')
         if fp.get("derive"):
-            h.append(f'<div class="fp-r fp-derive"><b>由此推出</b><span>{inline(fp["derive"])}</span></div>')
+            h.append(f'<div class="fp-r fp-derive"><b>由此推出</b><span>{fp_text(fp["derive"])}</span></div>')
         h.append("</div>")
     h.append(f'<p class="ask">{"④" if fp else "③"} 确定方法　{t.get("method","")}</p>')
     h.append(f'<p class="ask" style="margin-top:9px">{"⑤" if fp else "④"} 分步求解</p>')
