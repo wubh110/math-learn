@@ -134,7 +134,7 @@ CSS = r"""
   --measure:900px;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:64px}
+html{-webkit-text-size-adjust:100%;scroll-behavior:auto;scroll-padding-top:64px}
 body{margin:0;background:var(--bg-page);color:var(--ink-1);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   font-size:var(--fs-base);line-height:var(--lh-body);
@@ -201,8 +201,7 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
 
 /* ---------- 题目卡片 ---------- */
 .card{background:var(--bg-card);border:1px solid var(--line-1);border-radius:var(--r-md);
-  padding:var(--sp3);margin:var(--sp2) 0;box-shadow:var(--shadow-card);
-  content-visibility:auto;contain-intrinsic-size:auto 900px;position:relative}
+  padding:var(--sp3);margin:var(--sp2) 0;box-shadow:var(--shadow-card);position:relative}
 .card[hidden]{display:none}
 .hd{display:flex;align-items:baseline;gap:var(--sp1);flex-wrap:wrap;margin-bottom:var(--sp2);
   padding-right:92px}
