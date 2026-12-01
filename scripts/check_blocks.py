@@ -45,8 +45,8 @@ def check(items, strict=False):
                     if not str(fp.get(k, "")).strip():
                         errs.append(f"{tag}: 第一性原理缺少 {k}")
                 der = str(fp.get("derive", ""))
-                if der and not re.search(r"既然|因为|所以|只能|必然|一定", der):
-                    warns.append(f"{tag}: 第一性原理的 derive 缺推导连接词（既然…所以…）")
+                if der and not re.search(r"既然|因为|所以|只能|必然|一定|第一步|步骤|结论|推出", der):
+                    warns.append(f"{tag}: 第一性原理的 derive 缺推导连接词（既然…所以… 或 第一步…结论…）")
                 if der and len(der) < 30:
                     warns.append(f"{tag}: 第一性原理的 derive 偏短（{len(der)} 字），可能没推到方法")
                 fac = str(fp.get("fact", ""))
