@@ -127,6 +127,7 @@ a.addEventListener('click', function(e){
   void target.offsetHeight;              // 强制重排，拿到真实高度
   var top = target.getBoundingClientRect().top + window.pageYOffset - 64;
   window.scrollTo({top: top, behavior:'auto'});  // 瞬时
+  // 若嵌 iframe 且 window 无滚动条，scrollTo 会失效，需再兜底 scrollIntoView（见「四」）
   history.replaceState(null, '', '#'+id);        // 更新 URL 不触发二次滚动
 });
 ```
@@ -141,7 +142,74 @@ a.addEventListener('click', function(e){
 
 ---
 
-## 四、验收清单
+## 四、交互 JS 缺失 + 折叠态断接（2026·另一批坑）
+
+### 现象
+
+导航点不动——点导航项不跳转、点「收起」「×」「竖条」都没反应。外观一切正常，就是"开了没反应"。
+
+### 根因一：脚本只给结构，不给交互
+
+`build_handout.py` 只输出 `.fnav` 的 HTML 和 CSS，**`<script>` 里根本没有导航的交互代码**（点击滚动、收起/展开、滚动高亮、窄屏折叠），这些都要生成后自己补。别因为"技能内置了导航"就以为交互也有了——结构和交互是两件事。
+
+### 根因二：两套折叠 class 没接上（这次最隐蔽）
+
+桌面和窄屏用了**两套不同的折叠 class，而且初始状态对不上**：
+
+| 折叠态 | 用的 class | 触发 |
+|---|---|---|
+| 桌面手动收起 | `.folded` | 点「收起」/「×」 |
+| 窄屏(<1180px)自动折叠 | `:not(.open)`（媒体查询） | 视口变窄自动收 |
+
+窄屏下初始态**既不 `.folded` 也不 `.open`**，是纯靠媒体查询折叠的。如果"点竖条展开"的判断写成：
+
+```js
+// ❌ 错：窄屏初始态没有 folded 类，永远进不来
+fnav.addEventListener('click', function(e){
+  if (fnav.classList.contains('folded') && e.target === fnav) { expand(); }
+});
+```
+
+那么窄屏下点竖条**永远打不开**。
+
+### 正确写法：两态统一收拢
+
+```js
+function isCollapsed(){
+  return fnav.classList.contains('folded') ||
+         (window.innerWidth < 1180 && !fnav.classList.contains('open'));
+}
+function collapse(){ fnav.classList.add('folded'); fnav.classList.remove('open'); }
+function expand(){ fnav.classList.remove('folded'); fnav.classList.add('open'); }
+fnav.addEventListener('click', function(e){
+  if (isCollapsed() && e.target === fnav) { expand(); }
+});
+```
+
+要点：`isCollapsed()` 要**同时**认 `.folded` 和"窄屏且未 `.open`"两种情况；`expand()` 同时清 `folded`、加 `open`；`collapse()` 反之。
+
+### 根因三：`window.scrollTo` 在 iframe 里可能失效
+
+页面被嵌进预览面板/iframe 时，如果 iframe 自身没有滚动条（高度被撑开），`window.scrollTo` 滚不动。兜底做法：先试 `window.scrollTo`，滚动量没变化就改用 `scrollIntoView`（浏览器会自动滚到正确的滚动祖先，能穿透 iframe 边界）：
+
+```js
+var before = window.pageYOffset || document.documentElement.scrollTop || 0;
+window.scrollTo({top: Math.max(0, top), behavior:'auto'});
+var after = window.pageYOffset || document.documentElement.scrollTop || 0;
+if (after === before) {
+  try { target.scrollIntoView({behavior:'auto', block:'start'}); } catch(e){}
+}
+```
+
+### 教训沉淀
+
+- **生成的 HTML 要「点一遍」验收**：结构对了不代表能交互。上 playwright/浏览器实测点击导航项、收起、展开、窄屏折叠四条链路，每条都要真点一次看 scrollY / class 变化，不能只看 DOM 有没有那段 JS。
+- **折叠态用几套 class，`isCollapsed()` 就认几套**：桌面 `folded`、窄屏 `:not(.open)`，判断条件里一个都不能漏。
+- **iframe 场景的滚动要用 scrollIntoView 兜底**，别假设 `window.scrollTo` 一定有效。
+
+---
+
+## 五、验收清单
 
 导航功能上线前，逐条过：
 
@@ -154,4 +222,7 @@ a.addEventListener('click', function(e){
 | 收起/展开 | 点收起→竖条，点竖条→展开，宽窄屏两个断点都正常 |
 | 不遮挡正文 | 各视口宽度下，导航都不压到正文内容上 |
 | 窄屏 | 自动折叠，点开能临时展开，点 × 能收起 |
+| 交互 JS 存在 | `<script>` 里确有导航点击滚动 + 收起/展开 + 高亮三段，非只有结构样式 |
+| 折叠态衔接 | 桌面 `folded` 与窄屏 `not(.open)` 两态在 `isCollapsed()` 里都被认到，窄屏点竖条能展开 |
+| iframe 兜底 | 嵌 iframe 预览时 `window.scrollTo` 失效后能落到 `scrollIntoView`，仍可跳转 |
 | 无 JS 报错 | console 0 报错 |

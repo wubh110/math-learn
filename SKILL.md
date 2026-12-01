@@ -246,7 +246,7 @@ python3 scripts/build_handout.py all.json --out 新稿.html --figures figures.js
 - `references/diagnosis.md` —— 错因诊断表、三层讲法、讲完怎么确认"真会了"
 - `references/figure-recipes.md` —— **12 类 SVG 图型 + 已验证坐标 + 配色**（画图前必读）
 - `references/formula-typesetting.md` —— **公式排版规范 + 踩坑记录**（写公式前必读）
-- `references/navigation-guide.md` —— **悬浮导航 + 题型标注 + 锚点定位踩坑**（做导航前必读）
+- `references/navigation-guide.md` —— **悬浮导航 + 题型标注 + 锚点定位/折叠态/交互 JS 踩坑**（做导航前必读）
 - `scripts/mathify.py` —— 纯文本表达式 → 排版标记（分式/根号/上下标）
 - `scripts/check_formula.py` —— 公式校验：裸分数残留、结构性字段污染
 - `scripts/build_handout.py` —— 数据 + 图库 → 单文件 HTML

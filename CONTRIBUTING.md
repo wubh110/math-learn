@@ -232,3 +232,4 @@ jobs:
 - 分层目前按数量裁剪，未做到按错因定制
 - 缺少限时训练与计算专项模块，只覆盖讲解维度
 - `build_handout.py` 的模块序号写死在渲染函数里，调整七模块顺序需要改代码
+- `build_handout.py` 输出悬浮导航时只给 HTML+CSS、不含交互 JS（点击滚动/收起展开/滚动高亮/窄屏折叠），需生成后自己补；详见 `references/navigation-guide.md` 第四节
