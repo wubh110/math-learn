@@ -235,7 +235,7 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
   border-radius:6px;font-size:var(--fs-xs);color:var(--ink-2);line-height:1.4}
 .fnav a:hover{background:var(--state-hover);color:var(--brand)}
 .fnav a.cur{background:var(--sem-accent-soft);color:var(--sem-accent);font-weight:600}
-.fnav-t{flex:0 0 auto;font-size:10px;color:var(--ink-3);background:var(--bg-sunken);
+.fnav-t{flex:0 0 auto;font-size:11px;color:var(--ink-3);background:var(--bg-sunken);
   border:1px solid var(--line-2);padding:0 5px;border-radius:4px;white-space:nowrap}
 .fnav-no{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -258,9 +258,8 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
 .fnav.folded:hover{box-shadow:0 0 0 2px var(--sem-accent-soft)}
 
 @media (max-width:1260px){
-  .fnav{width:140px;right:6px}
+  .fnav{width:150px;right:6px}
   .fnav a{padding:2px 6px}
-  .fnav-t{display:none}  /* 窄一点只留题号，不显题型小字 */
 }
 @media (max-width:1180px){
   /* 窄屏默认折叠成竖向『题目导航』文字条，点击展开 */
