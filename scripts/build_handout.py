@@ -265,10 +265,23 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
 
 /* ③ 第一性原理思考 —— 思路里的"推导台"，与前后步骤可区分 */
 .b1 .fp{margin:10px 0;background:var(--sem-method-soft);border:1px solid var(--sem-method-line);
-  border-left:3px solid var(--sem-method);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px 11px}
-.b1 .fp-h{font-weight:700;color:var(--sem-method-text);font-size:var(--fs-md);
-  display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:7px}
-.b1 .fp-tip{font-weight:400;font-size:var(--fs-xs);color:var(--sem-method-text-2)}
+  border-left:3px solid var(--sem-method);border-radius:0 var(--r-sm) var(--r-sm) 0}
+.b1 .fp>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;
+  gap:8px;padding:9px 14px 9px 12px}
+.b1 .fp>summary::-webkit-details-marker{display:none}
+.b1 .fp>summary .fp-no{width:20px;height:20px;border-radius:50%;background:var(--sem-method);
+  color:var(--bg-card);font-size:var(--fs-xs);font-weight:700;display:flex;
+  align-items:center;justify-content:center;flex:0 0 auto}
+.b1 .fp>summary .fp-tt{font-weight:700;color:var(--sem-method-text);font-size:var(--fs-md)}
+.b1 .fp>summary .fp-sum{font-size:var(--fs-sm);color:var(--sem-method-text-2);flex:1 1 auto;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b1 .fp>summary .fp-open{font-size:var(--fs-xs);color:var(--sem-method);flex:0 0 auto}
+.b1 .fp>summary .fp-open::after{content:" ▾";transition:.2s;display:inline-block}
+.b1 .fp[open]>summary .fp-open::after{transform:rotate(180deg)}
+.b1 .fp>summary:hover .fp-tt{color:var(--sem-method)}
+.b1 .fp-bd{padding:0 14px 11px 12px}
+.b1 .fp-tip{font-weight:400;font-size:var(--fs-xs);color:var(--sem-method-text-2);
+  padding-bottom:6px;margin-bottom:4px;border-bottom:1px dashed var(--sem-method-line)}
 .b1 .fp-r{display:flex;gap:9px;font-size:var(--fs-md);line-height:1.7;margin:3px 0}
 .b1 .fp-r b{flex:0 0 68px;font-weight:600;color:var(--sem-method);
   background:var(--bg-card);border:1px solid var(--sem-method-line);border-radius:12px;
@@ -376,7 +389,9 @@ footer.end .sign{margin-top:var(--sp2);font-size:var(--fs-sm);opacity:.82;text-a
   .b2 figure.fig{padding:8px 4px;overflow-x:auto}
   .b2 figure.fig svg{max-width:none;width:560px}
   .b1 .st{font-size:var(--fs-sm)}
-  .b1 .fp{padding:9px 11px 10px}
+  .b1 .fp>summary{padding:8px 11px 8px 10px;gap:6px}
+  .b1 .fp>summary .fp-sum{font-size:var(--fs-xs)}
+  .b1 .fp-bd{padding:0 11px 9px 10px}
   .b1 .fp-r{flex-direction:column;gap:2px;margin:7px 0}
   .b1 .fp-r b{flex:0 0 auto;width:max-content;margin-top:0}
 }
@@ -443,8 +458,25 @@ def render_think(t):
     # ③ 第一性原理思考：先拆基本事实、核心目标、关键约束，再据此推出方法
     fp = t.get("first")
     if fp:
-        h.append('<div class="fp"><div class="fp-h">③ 第一性原理思考'
-                 '<span class="fp-tip">先不问"用什么公式"，只问"这件事的底层事实是什么"</span></div>')
+        # 摘要：取 goal 的第一句（到第一个句号），最短最有信息量
+        summary_line = ""
+        if fp.get("goal"):
+            g = re.sub(r"<[^>]+>", "", fp.get("goal", ""))
+            g = g.split("\n")[0]          # 只取第一行
+            g = g.split("。")[0]           # 只取第一句
+            summary_line = g.strip()
+        elif fp.get("derive"):
+            dd = re.sub(r"<[^>]+>", "", fp.get("derive", ""))
+            summary_line = dd.split("\n")[0].split("。")[0].strip()[:30]
+        if not summary_line:
+            summary_line = "点击展开，看怎么从根上想"
+        h.append('<details class="fp">')
+        h.append(f'<summary><span class="fp-no">③</span>'
+                 f'<span class="fp-tt">第一性原理思考</span>'
+                 f'<span class="fp-sum">{html.escape(summary_line)}</span>'
+                 f'<span class="fp-open">展开</span></summary>')
+        h.append('<div class="fp-bd">')
+        h.append('<div class="fp-tip">先不问"用什么公式"，只问"这件事的底层事实是什么"</div>')
         if fp.get("fact"):
             h.append(f'<div class="fp-r"><b>基本事实</b><span>{fp_text(fp["fact"])}</span></div>')
         if fp.get("goal"):
@@ -453,7 +485,7 @@ def render_think(t):
             h.append(f'<div class="fp-r"><b>关键约束</b><span>{fp_text(fp["limit"])}</span></div>')
         if fp.get("derive"):
             h.append(f'<div class="fp-r fp-derive"><b>由此推出</b><span>{fp_text(fp["derive"])}</span></div>')
-        h.append("</div>")
+        h.append("</div></details>")
     h.append(f'<p class="ask">{"④" if fp else "③"} 确定方法　{t.get("method","")}</p>')
     h.append(f'<p class="ask" style="margin-top:9px">{"⑤" if fp else "④"} 分步求解</p>')
     for i, st in enumerate(t.get("steps", []), 1):
