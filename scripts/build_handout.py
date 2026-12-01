@@ -217,7 +217,7 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
   letter-spacing:.02em;order:-1}
 
 /* ---------- 侧边悬浮导航 ---------- */
-.fnav{position:fixed;right:14px;top:50%;transform:translateY(-50%);width:172px;
+.fnav{position:fixed;right:14px;top:50%;transform:translateY(-50%);width:112px;
   max-height:78vh;overflow:hidden;background:var(--bg-card);border:1px solid var(--line-1);
   border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:8px 6px;z-index:80;
   display:flex;flex-direction:column;transition:width .22s ease}
@@ -235,8 +235,9 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
   border-radius:6px;font-size:var(--fs-xs);color:var(--ink-2);line-height:1.4}
 .fnav a:hover{background:var(--state-hover);color:var(--brand)}
 .fnav a.cur{background:var(--sem-accent-soft);color:var(--sem-accent);font-weight:600}
-.fnav-t{flex:0 0 auto;font-size:11px;color:var(--ink-3);background:var(--bg-sunken);
-  border:1px solid var(--line-2);padding:0 5px;border-radius:4px;white-space:nowrap}
+.fnav-t{flex:0 0 auto;font-size:10px;color:var(--sem-info);background:var(--sem-info-soft);
+  border:1px solid var(--sem-info-line);padding:0 3px;border-radius:4px;white-space:nowrap;
+  min-width:14px;text-align:center;line-height:1.3}
 .fnav-no{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* 导航右上角 × 按钮 */
@@ -258,7 +259,7 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
 .fnav.folded:hover{box-shadow:0 0 0 2px var(--sem-accent-soft)}
 
 @media (max-width:1260px){
-  .fnav{width:150px;right:6px}
+  .fnav{width:100px;right:6px}
   .fnav a{padding:2px 6px}
 }
 @media (max-width:1180px){
@@ -270,7 +271,7 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
   .fnav:not(.open)::after{content:"题\A 目\A 导\A 航";display:block;text-align:center;
     color:var(--sem-accent);font-size:12px;font-weight:700;cursor:pointer;
     line-height:1.5;white-space:pre;letter-spacing:.05em}
-  .fnav.open{width:170px;max-width:62vw;padding:8px 6px;border-radius:var(--r-md)}
+  .fnav.open{width:120px;max-width:62vw;padding:8px 6px;border-radius:var(--r-md)}
   .fnav.open::after{display:none}
   .fnav.open .fnav-x{display:flex}
 }
@@ -739,13 +740,20 @@ def main():
         h.append('<div class="fnav-h"><span>题目导航</span>'
                  '<button type="button" class="fnav-fold" id="fnavfold" title="收起导航">收起</button></div>')
         h.append('<div class="fnav-bd" id="fnavbd">')
+        # 题型单字映射（导航精简用）
+        _ty1 = {"选择题":"选","填空题":"填","计算题":"算","应用题":"应",
+                "解答题·几何":"几","解方程":"方"}
         for g, gis in groups:
             h.append(f'<div class="fnav-g"><span class="fnav-vol">{html.escape(g.replace("试卷","")) if g else "题目"}</span>')
             for it in gis:
                 idxn = items.index(it) + 1
                 _ty = it.get("type", "")
-                h.append(f'<a href="#q{idxn}" data-id="q{idxn}"><span class="fnav-t">{html.escape(_ty)}</span>'
-                         f'<span class="fnav-no">{html.escape(it["no"])}</span></a>')
+                _tyc = _ty1.get(_ty, _ty[:1])  # 单字，取不到就取首字
+                # 题号只留数字：第 1 题 -> 1；第 17 题 ① -> 17①；第 18 题 (1) -> 18(1)
+                _no = it["no"]
+                _no_short = _no.replace("第","").replace("题","").replace(" ","").strip()
+                h.append(f'<a href="#q{idxn}" data-id="q{idxn}"><span class="fnav-t">{html.escape(_tyc)}</span>'
+                         f'<span class="fnav-no">{html.escape(_no_short)}</span></a>')
             h.append('</div>')
         h.append('</div></nav>')
 
