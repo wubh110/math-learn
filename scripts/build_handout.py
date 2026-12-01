@@ -218,11 +218,16 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
 
 /* ---------- 侧边悬浮导航 ---------- */
 .fnav{position:fixed;right:14px;top:50%;transform:translateY(-50%);width:172px;
-  max-height:78vh;overflow-y:auto;background:var(--bg-card);border:1px solid var(--line-1);
+  max-height:78vh;overflow:hidden;background:var(--bg-card);border:1px solid var(--line-1);
   border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:8px 6px;z-index:80;
-  scrollbar-width:thin}
-.fnav-h{font-size:var(--fs-xs);font-weight:700;color:var(--ink-3);padding:2px 8px 6px;letter-spacing:.04em;
+  display:flex;flex-direction:column;transition:width .22s ease}
+.fnav-h{display:flex;align-items:center;justify-content:space-between;
+  font-size:var(--fs-xs);font-weight:700;color:var(--ink-3);padding:2px 8px 6px;letter-spacing:.04em;
   border-bottom:1px solid var(--line-2);margin-bottom:4px}
+.fnav-fold{font-size:11px;color:var(--ink-3);background:none;border:1px solid var(--line-2);
+  border-radius:4px;padding:1px 6px;cursor:pointer;line-height:1.4}
+.fnav-fold:hover{color:var(--brand);border-color:var(--brand)}
+.fnav-bd{overflow-y:auto;scrollbar-width:thin;flex:1 1 auto}
 .fnav-g{margin:6px 0}
 .fnav-vol{display:block;font-size:11px;font-weight:700;color:var(--sem-accent);
   padding:2px 8px;margin:2px 0;letter-spacing:.02em}
@@ -234,13 +239,39 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
   border:1px solid var(--line-2);padding:0 5px;border-radius:4px;white-space:nowrap}
 .fnav-no{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* 导航右上角 × 按钮 */
+.fnav-x{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:5px;
+  border:1px solid var(--line-2);background:var(--bg-card);color:var(--ink-3);
+  font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  z-index:2}
+.fnav-h{padding-right:24px}  /* 给 × 让位 */
+.fnav-x:hover{color:var(--sem-warn);border-color:var(--sem-warn)}
+
+/* 收起态：主体隐藏，只留一个小圆点 */
+.fnav.folded{width:34px;padding:6px 4px;border-radius:14px}
+.fnav.folded .fnav-h,
+.fnav.folded .fnav-bd,
+.fnav.folded .fnav-x{display:none}
+.fnav.folded::after{content:"☰";display:block;text-align:center;color:var(--sem-accent);
+  font-size:16px;cursor:pointer;line-height:1.3}
+.fnav.folded:hover{box-shadow:0 0 0 2px var(--sem-accent-soft)}
+
 @media (max-width:1260px){
   .fnav{width:140px;right:6px}
   .fnav a{padding:2px 6px}
   .fnav-t{display:none}  /* 窄一点只留题号，不显题型小字 */
 }
 @media (max-width:1180px){
-  .fnav{display:none}  /* 正文 900px 居中，右边空间不足时收起导航 */
+  /* 窄屏默认折叠成小圆点（无需 JS 加类），点 .open 展开 */
+  .fnav:not(.open){width:34px;padding:6px 4px;border-radius:14px;border-radius:16px}
+  .fnav:not(.open) .fnav-h,
+  .fnav:not(.open) .fnav-bd,
+  .fnav:not(.open) .fnav-x{display:none}
+  .fnav:not(.open)::after{content:"☰";display:block;text-align:center;color:var(--sem-accent);
+    font-size:16px;cursor:pointer;line-height:1.3}
+  .fnav.open{width:160px;max-width:62vw;padding:8px 6px;border-radius:var(--r-md)}
+  .fnav.open::after{display:none}
+  .fnav.open .fnav-x{display:flex}
 }
 
 /* 做题状态开关 */
@@ -702,7 +733,11 @@ def main():
 
     # 侧边悬浮导航：按试卷分组，列出题型+题号
     if len(items) > 8:
-        h.append('<nav class="fnav" id="fnav" aria-label="题目悬浮导航"><div class="fnav-h">题目导航</div>')
+        h.append('<nav class="fnav" id="fnav" aria-label="题目悬浮导航">')
+        h.append('<button type="button" class="fnav-x" id="fnavx" title="收起导航" aria-label="收起题目导航" aria-expanded="true">×</button>')
+        h.append('<div class="fnav-h"><span>题目导航</span>'
+                 '<button type="button" class="fnav-fold" id="fnavfold" title="收起导航">收起</button></div>')
+        h.append('<div class="fnav-bd" id="fnavbd">')
         for g, gis in groups:
             h.append(f'<div class="fnav-g"><span class="fnav-vol">{html.escape(g.replace("试卷","")) if g else "题目"}</span>')
             for it in gis:
@@ -711,7 +746,7 @@ def main():
                 h.append(f'<a href="#q{idxn}" data-id="q{idxn}"><span class="fnav-t">{html.escape(_ty)}</span>'
                          f'<span class="fnav-no">{html.escape(it["no"])}</span></a>')
             h.append('</div>')
-        h.append('</nav>')
+        h.append('</div></nav>')
 
     # 目录：折叠面板，4 个卷各一组
     if len(items) > 8:
