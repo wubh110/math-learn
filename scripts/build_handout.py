@@ -247,13 +247,14 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
 .fnav-h{padding-right:24px}  /* 给 × 让位 */
 .fnav-x:hover{color:var(--sem-warn);border-color:var(--sem-warn)}
 
-/* 收起态：主体隐藏，只留一个小圆点 */
-.fnav.folded{width:34px;padding:6px 4px;border-radius:14px}
+/* 收起态：主体隐藏，留一个『题目导航』竖向文字条 */
+.fnav.folded{width:30px;padding:8px 3px;border-radius:8px}
 .fnav.folded .fnav-h,
 .fnav.folded .fnav-bd,
 .fnav.folded .fnav-x{display:none}
-.fnav.folded::after{content:"☰";display:block;text-align:center;color:var(--sem-accent);
-  font-size:16px;cursor:pointer;line-height:1.3}
+.fnav.folded::after{content:"题\A 目\A 导\A 航";display:block;text-align:center;
+  color:var(--sem-accent);font-size:12px;font-weight:700;cursor:pointer;
+  line-height:1.5;white-space:pre;letter-spacing:.05em}
 .fnav.folded:hover{box-shadow:0 0 0 2px var(--sem-accent-soft)}
 
 @media (max-width:1260px){
@@ -262,14 +263,15 @@ header.hero .tags span{background:var(--brand-on-chip);border:1px solid var(--br
   .fnav-t{display:none}  /* 窄一点只留题号，不显题型小字 */
 }
 @media (max-width:1180px){
-  /* 窄屏默认折叠成小圆点（无需 JS 加类），点 .open 展开 */
-  .fnav:not(.open){width:34px;padding:6px 4px;border-radius:14px;border-radius:16px}
+  /* 窄屏默认折叠成竖向『题目导航』文字条，点击展开 */
+  .fnav:not(.open){width:30px;padding:8px 3px;border-radius:8px}
   .fnav:not(.open) .fnav-h,
   .fnav:not(.open) .fnav-bd,
   .fnav:not(.open) .fnav-x{display:none}
-  .fnav:not(.open)::after{content:"☰";display:block;text-align:center;color:var(--sem-accent);
-    font-size:16px;cursor:pointer;line-height:1.3}
-  .fnav.open{width:160px;max-width:62vw;padding:8px 6px;border-radius:var(--r-md)}
+  .fnav:not(.open)::after{content:"题\A 目\A 导\A 航";display:block;text-align:center;
+    color:var(--sem-accent);font-size:12px;font-weight:700;cursor:pointer;
+    line-height:1.5;white-space:pre;letter-spacing:.05em}
+  .fnav.open{width:170px;max-width:62vw;padding:8px 6px;border-radius:var(--r-md)}
   .fnav.open::after{display:none}
   .fnav.open .fnav-x{display:flex}
 }
